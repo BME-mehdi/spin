@@ -1,0 +1,330 @@
+/* Colour tokens (--bg, --text, --mz, ...) are set on :root from COLORS by app.ts. Only the fallback bg is repeated here. */
+:root {
+  --sans: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --serif: "Spectral", Georgia, serif;
+  /* 1rem = 16px at 1080p and 32px at 4K, so UI scale tracks the frame. */
+  font-size: max(14px, 1.481vmin);
+  --gutter: clamp(1rem, 2vmin, 2.5rem);
+  --scrim: 8, 18, 38;
+  --blend: 3rem; /* how far the left and right scrims overlap, so neither shows an edge */
+  --plot-scale: 1.4;
+  --panel-growth: 1.5;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: var(--bg, #081226);
+  color: var(--text);
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+#main { display: contents; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------------------------------------------------------------- landscape composition */
+#ui {
+  position: fixed; inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(24rem, 30vw, 36rem);
+  grid-template-areas: "left right";
+  pointer-events: none;
+}
+#ui > * { pointer-events: auto; }
+
+#badges {
+  position: absolute; top: var(--gutter); left: var(--gutter); max-width: calc(100vw - 2 * var(--gutter));
+  display: flex; flex-direction: column; align-items: flex-start; gap: .5rem;
+  pointer-events: none;
+}
+.badge {
+  margin: 0; padding: .3rem .65rem;
+  background: var(--text); color: var(--bg);
+  font-size: .9375rem; font-weight: 600;
+}
+
+#left {
+  grid-area: left; align-self: end; position: relative; min-width: 0;
+  pointer-events: none;
+}
+/* One scrim behind caption and steps together, fading up into the scene and sideways under the right column. */
+#left::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--blend)) 0 0;
+  background: linear-gradient(to top, rgba(var(--scrim), .88) 0%, rgba(var(--scrim), .72) 60%, rgba(var(--scrim), 0) 100%);
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 calc(2 * var(--blend)));
+  mask-image: linear-gradient(to left, transparent 0, #000 calc(2 * var(--blend)));
+}
+#caption-wrap { padding: 7rem var(--gutter) 1.25rem; }
+#caption {
+  margin: 0; max-width: 58ch;
+  font-family: var(--serif); font-size: 1.5rem; line-height: 1.42;
+  font-variant-numeric: lining-nums;
+  text-wrap: pretty;
+}
+#caption sub, #caption sup, .readout sup, .slider-value sup { font-size: .68em; line-height: 0; }
+.c-mz { color: var(--mz); }
+.c-mxy { color: var(--mxy); }
+.c-rf { color: var(--rf); }
+.c-field { color: var(--field); }
+
+#right {
+  grid-area: right; position: relative; min-height: 0; height: 100dvh;
+  margin-left: calc(-1 * var(--blend));
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--gutter) var(--gutter) var(--gutter) calc(var(--blend) + .5rem);
+  display: flex; flex-direction: column; gap: 1.25rem;
+  background: linear-gradient(to right, rgba(var(--scrim), 0) 0, rgba(var(--scrim), .88) var(--blend));
+  scrollbar-width: thin; scrollbar-color: rgba(147, 165, 198, .35) transparent;
+}
+#right > * { flex: none; }
+#equations:empty, #plots:empty, #readouts:empty { display: none; }
+
+/* ---------------------------------------------------------------- equations */
+#equations { display: flex; flex-direction: column; gap: .85rem; }
+.equation-name { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 .1rem; color: var(--muted); font-size: .8125rem; }
+.equation-tag { flex: none; }
+.equation-math { position: relative; transform-origin: left center; color: var(--text); font-size: 1rem; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.equation-math .katex-display { margin: 0; text-align: left; }
+.equation-math .katex-display > .katex { text-align: left; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- plots and readouts */
+/* Plots are the payoff: in landscape they also take whatever height the column has spare, up to triple. */
+#right > #plots { flex: 0 1 auto; }
+#right:has(#plots > .plot:not(.plot-panel)) > #plots { flex: 1 0 auto; }
+#plots { display: flex; flex-direction: column; gap: 1rem; }
+.plot { position: relative; margin: 0; min-width: 0; display: flex; flex-direction: column; flex: 1 0 auto; }
+.plot-panel { flex: none; }
+.plot figcaption { margin-bottom: .25rem; padding-right: 6rem; font-size: .875rem; color: var(--text); }
+.plot canvas {
+  display: block; width: 100%; height: 0;
+  flex: 1 0 calc(var(--plot-height, 7.5) * var(--plot-scale) * 1rem);
+  max-height: calc(var(--plot-height, 7.5) * var(--plot-scale) * 3rem);
+}
+.plot-panel canvas { flex: none; max-height: none; width: min(100%, calc(var(--panel-width, 16) * var(--panel-growth) * 1rem)); height: auto; }
+
+/* Each plot's on-demand table. The summary sits on the title line, so a closed one costs no height. */
+.plot-values summary {
+  position: absolute; top: 0; right: 0; min-height: 24px; display: flex; align-items: center;
+  color: var(--muted); font-size: .8125rem; cursor: pointer; list-style: none;
+}
+.plot-values summary::-webkit-details-marker { display: none; }
+.plot-values summary:hover { color: var(--text); }
+.plot-values table { width: 100%; margin-top: .4rem; border-collapse: collapse; font-size: .8125rem; }
+.plot-values caption { text-align: left; color: var(--muted); padding-bottom: .2rem; }
+.plot-values th, .plot-values td { padding: .1rem .3rem; text-align: right; }
+.plot-values th { color: var(--muted); font-weight: 500; }
+.plot-panel .plot-values { display: none; }
+
+#readouts { display: grid; grid-template-columns: 1fr; gap: .15rem; margin: 0; }
+.readout {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  font-size: .9375rem;
+}
+.readout-label { color: var(--muted); }
+.readout dd { margin: 0; text-align: right; font-weight: 500; }
+
+/* ---------------------------------------------------------------- controls */
+#credit { margin: auto 0 0; }
+#controls { display: flex; flex-direction: column; gap: .6rem; }
+.hint { margin: 0; color: var(--muted); font-size: .8125rem; }
+#scene-controls { display: flex; flex-direction: column; gap: .75rem; }
+#scene-controls:empty { display: none; }
+
+.slider { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; font-size: .9375rem; }
+.slider label { color: var(--muted); }
+.slider-value { font-weight: 500; }
+.slider input { grid-column: 1 / -1; }
+
+input[type="range"] {
+  --track: rgba(147, 165, 198, .32);
+  appearance: none; -webkit-appearance: none;
+  width: 100%; height: 1.75rem; min-height: 24px; margin: 0;
+  background: transparent; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: .25rem; border-radius: 8px;
+  background: linear-gradient(to right, var(--text) var(--fill, 0%), var(--track) var(--fill, 0%));
+}
+input[type="range"]::-moz-range-track { height: .25rem; border-radius: 8px; background: var(--track); }
+input[type="range"]::-moz-range-progress { height: .25rem; border-radius: 8px; background: var(--text); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1.125rem; height: 1.125rem; margin-top: -.4375rem; border-radius: 50%;
+  background: var(--text); border: .1875rem solid var(--bg);
+}
+input[type="range"]::-moz-range-thumb {
+  width: .75rem; height: .75rem; border-radius: 50%;
+  background: var(--text); border: .1875rem solid var(--bg);
+}
+
+.toggle { display: flex; align-items: center; gap: .6rem; min-height: 1.75rem; color: var(--muted); font-size: .9375rem; cursor: pointer; }
+.toggle input {
+  appearance: none; -webkit-appearance: none;
+  position: relative; flex: none; width: max(24px, 1.5rem); height: max(24px, 1.5rem); margin: 0;
+  border: 2px solid var(--muted); border-radius: 8px; background: transparent; cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
+/* Off is an empty box; on is a filled box with a tick. */
+.toggle input:checked { background: var(--text); border-color: var(--text); }
+.toggle input:checked::after {
+  content: ""; position: absolute; left: 50%; top: 45%;
+  width: 28%; height: 52%; translate: -50% -50%; rotate: 45deg;
+  border: solid var(--bg); border-width: 0 .17rem .17rem 0;
+}
+.toggle:has(input:checked) { color: var(--text); }
+
+.button-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.btn {
+  min-height: max(24px, 2rem); padding: .25rem .8rem;
+  border: 1px solid rgba(147, 165, 198, .45); border-radius: 8px;
+  background: rgba(var(--scrim), .55); color: var(--text);
+  font: inherit; font-size: .875rem; font-weight: 500; white-space: nowrap;
+  cursor: pointer; transition: background-color .15s, border-color .15s;
+}
+.btn:hover:not(:disabled) { background: var(--panel); border-color: var(--muted); }
+.btn.primary { background: var(--text); border-color: var(--text); color: var(--bg); }
+.btn.primary:hover:not(:disabled) { background: #fff; border-color: #fff; }
+.btn:disabled { color: var(--muted); border-color: rgba(147, 165, 198, .2); background: transparent; cursor: default; }
+.btn.primary:disabled { background: transparent; }
+
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 2px; }
+
+/* ---------------------------------------------------------------- story rail */
+#rail {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem;
+  /* The right column's blend zone sits over this edge. */
+  padding: .55rem calc(var(--blend) + .5rem) .7rem var(--gutter);
+  pointer-events: auto;
+}
+#steps { display: flex; gap: .25rem; margin: 0; padding: 0; list-style: none; min-width: 0; }
+#steps li { flex: 0 1 auto; min-width: 0; }
+.step {
+  display: grid; grid-template-columns: auto auto; column-gap: .35rem; row-gap: .25rem;
+  min-height: max(24px, 2.25rem); padding: .15rem .55rem;
+  border: 0; border-radius: 8px; background: transparent;
+  color: var(--muted); font: inherit; font-size: .875rem; text-align: left; white-space: nowrap;
+  cursor: pointer; transition: color .15s;
+}
+.step:hover { color: var(--text); }
+.step[aria-current] { color: var(--text); font-weight: 600; }
+.step-ticks { grid-column: 1 / -1; display: flex; gap: 2px; height: 3px; }
+.step-ticks i { flex: 1; min-width: .35rem; background: rgba(147, 165, 198, .3); }
+.step-ticks i.on { background: var(--text); }
+#actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; flex: none; }
+#keys { position: relative; }
+#keys summary { display: flex; align-items: center; list-style: none; }
+#keys summary::-webkit-details-marker { display: none; }
+#keys-panel {
+  position: absolute; bottom: calc(100% + .5rem); right: 0; z-index: 2; width: min(20rem, 80vw); padding: .7rem .8rem;
+  background: var(--panel); border: 1px solid rgba(147, 165, 198, .45); border-radius: 8px; font-size: .875rem;
+}
+#keys-panel p { margin: 0 0 .5rem; color: var(--muted); }
+#motion-note { margin: 0 0 .5rem; max-width: 58ch; color: var(--text); }
+
+/* ---------------------------------------------------------------- messages */
+#error {
+  position: fixed; top: var(--gutter); left: 50%; translate: -50% 0; z-index: 3;
+  max-width: min(42rem, calc(100vw - 2rem)); margin: 0; padding: .6rem .9rem;
+  background: var(--text); color: var(--bg); font-size: .9375rem;
+}
+#fatal, #noscript {
+  position: fixed; inset: 0; z-index: 4; margin: 0;
+  display: grid; place-content: center; padding: 2rem;
+  background: var(--bg); color: var(--text);
+  font-family: var(--serif); font-size: 1.5rem; line-height: 1.42; text-align: center;
+}
+
+/* ---------------------------------------------------------------- modes */
+[data-hide-controls] #controls, [data-hide-controls] .plot-values,
+[data-present] #btn-prev, [data-present] #btn-next, [data-present] #btn-reset, [data-present] #keys { display: none; }
+.capture #actions { display: none; }
+[data-bare] #ui { display: none; }
+.capture .btn, .capture .step, .capture .toggle input { transition: none; }
+
+/* ---------------------------------------------------------------- tighter landscape */
+/* Names only for the current step; the rest keep their number and their accessible name. */
+@media (max-width: 1500px), (max-aspect-ratio: 1/1) {
+  .step:not([aria-current]) .step-title { display: none; }
+  .step:not([aria-current]) { grid-template-columns: auto; justify-items: center; }
+  .step-ticks i { min-width: .2rem; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  #ui { grid-template-columns: minmax(0, 1fr) 40vw; }
+  #left::before { background: linear-gradient(to top, rgba(var(--scrim), .9) 0%, rgba(var(--scrim), .86) 75%, rgba(var(--scrim), 0) 100%); }
+  #caption-wrap { padding: 1.5rem var(--gutter) .3rem; }
+  #caption { font-size: 1rem; line-height: 1.3; max-height: 5.2em; overflow-y: auto; }
+  #rail { padding-top: .2rem; padding-bottom: .3rem; gap: .2rem .5rem; }
+  .step { min-height: 24px; padding: 0 .3rem; }
+  #actions .btn { min-height: 24px; padding: 0 .45rem; font-size: .8125rem; }
+  #keys { display: none; }
+}
+
+/* ---------------------------------------------------------------- portrait, including 9:16 */
+@media (max-aspect-ratio: 1/1) {
+  :root { font-size: max(15px, 2.4vmin); --plot-scale: 1.15; --panel-growth: 1; }
+  /* The 3D stays pinned on top; words and controls scroll beneath it, so a pulse stays in view while you press its button. */
+  html, body { height: 100dvh; overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+
+  #stage { position: static; flex: none; width: 100%; height: 45dvh; }
+  [data-bare] #stage { height: 100dvh; }
+
+  #ui {
+    position: static; display: flex; flex-direction: column; flex: 1;
+    min-height: 0; min-width: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--bg);
+    padding-bottom: var(--rail-h, 5rem);
+  }
+  #left { display: contents; }
+  #left::before { display: none; } /* display: contents still generates it, and its blend overhang would scroll the page */
+  #caption-wrap { order: 1; padding: 1rem var(--gutter) .75rem; }
+  #caption { max-width: none; }
+  #right {
+    order: 2; flex: 1; height: auto; margin: 0; overflow: visible;
+    padding: 0 var(--gutter) 1rem; background: none; gap: 1rem;
+  }
+  #plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
+  .plot:not(.plot-panel) canvas { flex: none; height: calc(var(--plot-height, 7.5) * var(--plot-scale) * 1rem); }
+  #readouts { grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); column-gap: 1.5rem; }
+
+  #rail {
+    order: 3; position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
+    flex-wrap: wrap; gap: .4rem; padding: .4rem var(--gutter) .55rem;
+    background: var(--bg);
+  }
+  #steps { flex: 1 1 100%; gap: .15rem; }
+  #steps li { flex: 1 1 0; }
+  #steps li:has([aria-current]) { flex: 0 0 auto; }
+  .step { width: 100%; padding: .15rem .3rem; justify-content: center; }
+  #actions { flex: 1 1 100%; justify-content: flex-start; }
+  #actions .btn { flex: 1 1 auto; }
+
+  /* 9:16 presentation is a fixed frame: plots and panels share whatever the words leave, so nothing runs under the rail. */
+  [data-hide-controls] #ui, [data-hide-controls] #right { min-height: 0; overflow: hidden; }
+  @media (max-width: 480px) {
+    #caption { font-size: 1.2rem; line-height: 1.35; }
+    #actions { gap: .25rem; flex-wrap: nowrap; }
+    #actions .btn { flex: 1 1 auto; padding: .2rem .3rem; font-size: .8125rem; }
+    #keys { display: none; }
+  }
+  [data-hide-controls] #right > #plots { flex: 1 1 0; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+  [data-hide-controls] .plot { min-height: 0; }
+  [data-hide-controls] .plot canvas, [data-hide-controls] .plot-panel canvas {
+    flex: 1 1 0; width: 100%; height: 0; min-height: 0; max-height: none; aspect-ratio: auto !important;
+    object-fit: contain; object-position: left center;
+  }
+}
+
+/* Embedded in lecture.html: the lecture provides scene navigation, presentation and the credit. */
+[data-lecture] #steps, [data-lecture] #btn-prev, [data-lecture] #btn-next,
+[data-lecture] #btn-present, [data-lecture] #keys, [data-lecture] #credit { display: none; }

@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Mechanics of MRI</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="A lecture from the hydrogen atom to an MRI image, with live SPIN simulations.">
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<div id="progress"></div>
+<!-- 1 TITLE -->
+<section class="slide title">
+  <svg id="fid" viewBox="0 0 1280 200" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+  <div class="kicker">Revista Mexicana de Física E 63 (2017) 48–55</div>
+  <h1>Quantum-Mechanical Aspects of Magnetic Resonance Imaging</h1>
+  <p class="sub">From the hydrogen atom to the MRI signal: every equation, one step at a time</p>
+  <p class="by">Lecture by Eng. Mehdi El Aissi</p>
+  <p class="paper">Based on the paper by J.A. Soto, T. Córdova, M. Sosa &amp; S. Jerez</p>
+  <p class="hint">Use ← → or Space to navigate. Slides marked live run the SPIN simulation.</p>
+</section>
+
+<!-- 2 ROADMAP -->
+<section class="slide">
+  <div class="kicker">Overview</div>
+  <h2>The path from quantum mechanics to an image</h2>
+  <div class="content">
+    <div class="road">
+      <div><div class="num">1</div><h3>The hydrogen atom</h3><p>Solving the Schrödinger equation exactly. Eqs. 1–25</p></div>
+      <div><div class="num">2</div><h3>Spin &amp; Zeeman effect</h3><p>Nuclear spin, energy splitting, Larmor frequency. Eqs. 26–41</p></div>
+      <div><div class="num">3</div><h3>Ensembles &amp; magnetization</h3><p>From one proton to a voxel's net magnetization. Eqs. 42–48</p></div>
+      <div><div class="num">4</div><h3>Dynamics &amp; signal</h3><p>Bloch equations, relaxation, and the induced voltage. Eqs. 49–64</p></div>
+      <div><div class="num">5</div><h3>Imaging</h3><p>Gradients, k-space and contrast. Beyond the paper, run live in SPIN.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 CONTEXT -->
+<section class="slide">
+  <div class="kicker">Introduction</div>
+  <h2>What MRI actually measures</h2>
+  <div class="content">
+    <ul class="pts">
+      <li><b>Nuclear magnetic resonance:</b> nuclei with an odd number of protons or neutrons, placed in a strong field, can absorb radio-frequency energy selectively.</li>
+      <li><b>Relaxation:</b> the absorbed energy is released back to the surroundings. The resulting magnetic change induces a voltage in a receiving antenna, which is then processed into an image.</li>
+      <li><b>Hardware:</b> a (usually superconducting) magnet, RF coils, gradient coils, the bore, and a computer. Clinical fields typically span 0.2–7 T.</li>
+      <li><b>Superconductivity:</b> the magnet coil is cooled with liquid helium. BCS theory explains why: electrons bind into Cooper pairs that behave like bosons.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- SECTION 1 -->
+<section class="slide section">
+  <div class="big">1</div>
+  <h2>The Hydrogen Atom</h2>
+  <p>MRI images hydrogen nuclei, so the paper starts by solving the simplest atom exactly: one proton, one electron.</p>
+</section>
+
+<!-- Eq 1-2 -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>Coulomb potential and the Schrödinger equation</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ V(r) = -\frac{e^{2}}{4\pi\epsilon_{0}\, r} \]</div><div class="n">(1)</div></div>
+    <p class="note">The proton attracts the electron through a potential that depends <b>only on the distance r</b>. Because this is a central potential, the problem has spherical symmetry.</p>
+    <div class="eq"><div class="m">\[ H\Psi(\mathbf r) = \left[\frac{\mathbf p^{2}}{2\mu} + V(r)\right]\Psi(\mathbf r) = E\,\Psi(\mathbf r) \]</div><div class="n">(2)</div></div>
+    <p class="note">This is the time-independent Schrödinger equation: kinetic plus potential energy acting on Ψ returns the energy E. Its solutions are the allowed stationary states of hydrogen.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 3-4 -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>Reduced mass and momentum operator</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ \mu = \frac{m_{p}\, m_{e}}{m_{p} + m_{e}} \]</div><div class="n">(3)</div></div>
+    <p class="note">The reduced mass turns the two-body proton–electron problem into an equivalent <b>one-body problem</b>. Since \(m_p \approx 1836\,m_e\), μ is within about 0.05% of the electron mass.</p>
+    <div class="eq"><div class="m">\[ \mathbf p = -i\hbar\nabla \]</div><div class="n">(4)</div></div>
+    <p class="note">In quantum mechanics momentum becomes a differential operator. Then \(\mathbf p^2 = -\hbar^2\nabla^2\), which turns Eq. 2 into a partial differential equation.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 5 -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>Writing the Laplacian in spherical coordinates</h2>
+  <div class="content">
+    <div class="eq big"><div class="m">\[ \begin{aligned} -\frac{\hbar^{2}}{2\mu r^{2}\sin\theta}\Bigg[ &\sin\theta\,\frac{\partial}{\partial r}\!\left(r^{2}\frac{\partial}{\partial r}\right) + \frac{\partial}{\partial\theta}\!\left(\sin\theta\,\frac{\partial}{\partial\theta}\right) + \frac{1}{\sin\theta}\frac{\partial^{2}}{\partial\phi^{2}} \Bigg]\Psi(\mathbf r) \\ &- \frac{e^{2}}{4\pi\epsilon_{0} r}\,\Psi(\mathbf r) = E\,\Psi(\mathbf r) \end{aligned} \]</div><div class="n">(5)</div></div>
+    <p class="note">Because V depends only on r, spherical coordinates (r, θ, φ) are the natural choice. The bracket is the Laplacian, with one term per coordinate:</p>
+    <ul class="pts" style="padding-left:22px">
+      <li><b>Radial term:</b> how Ψ changes moving away from the nucleus.</li>
+      <li><b>Polar and azimuthal terms:</b> how Ψ changes around the nucleus. Later these become the angular momentum.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 6 -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>Grouping radial and angular terms</h2>
+  <div class="content">
+    <div class="eq big"><div class="m">\[ \begin{aligned} & r^{2}\frac{\partial^{2}\Psi}{\partial r^{2}} + 2r\frac{\partial\Psi}{\partial r} + \frac{2\mu}{\hbar^{2}}\left(\frac{r e^{2}}{4\pi\epsilon_{0}} + E r^{2}\right)\Psi \\ & + \frac{\partial^{2}\Psi}{\partial\theta^{2}} + \frac{\cos\theta}{\sin\theta}\frac{\partial\Psi}{\partial\theta} + \frac{1}{\sin^{2}\theta}\frac{\partial^{2}\Psi}{\partial\phi^{2}} = 0 \end{aligned} \]</div><div class="n">(6)</div></div>
+    <p class="note">Multiplying Eq. 5 by \(-2\mu r^2/\hbar^2\) leaves a clean split. The <b>first line contains only r</b> and the <b>second line only angles</b>. That split is exactly what separation of variables needs.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 7-8 -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>Splitting Ψ into radial and angular parts</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ \Psi(r,\theta,\phi) = R(r)\,Y(\theta,\phi) \]</div><div class="n">(7)</div></div>
+    <p class="note">This is the product ansatz: assume the wavefunction factors into a function of distance times a function of direction.</p>
+    <div class="eq xl"><div class="m">\[ \begin{aligned} &\frac{r^{2}}{R(r)}\frac{\partial^{2}R(r)}{\partial r^{2}} + \frac{2r}{R(r)}\frac{\partial R(r)}{\partial r} + \frac{2\mu}{\hbar^{2}}\left(\frac{r e^{2}}{4\pi\epsilon_{0}} + E r^{2}\right) \\ &= -\frac{1}{Y(\theta,\phi)}\frac{\partial^{2}Y(\theta,\phi)}{\partial\theta^{2}} - \frac{\cos\theta}{Y(\theta,\phi)\sin\theta}\frac{\partial Y(\theta,\phi)}{\partial\theta} - \frac{1}{Y(\theta,\phi)\sin^{2}\theta}\frac{\partial^{2}Y(\theta,\phi)}{\partial\phi^{2}} \end{aligned} \]</div><div class="n">(8)</div></div>
+    <p class="note">After substituting Eq. 7 into Eq. 6 and dividing by RY, the left side depends only on r and the right side only on (θ, φ). Both sides must therefore equal the <b>same constant</b>.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 9-10 -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>The constant l(l+1)</h2>
+  <div class="content">
+    <div class="eq big"><div class="m">\[ \frac{1}{Y(\theta,\phi)}\frac{\partial^{2}Y(\theta,\phi)}{\partial\theta^{2}} + \frac{\cos\theta}{Y(\theta,\phi)\sin\theta}\frac{\partial Y(\theta,\phi)}{\partial\theta} + \frac{1}{Y(\theta,\phi)\sin^{2}\theta}\frac{\partial^{2}Y(\theta,\phi)}{\partial\phi^{2}} = -l(l+1) \]</div><div class="n">(9)</div></div>
+    <p class="note"><b>Angular equation.</b> The constant is written as \(l(l+1)\) on purpose. It anticipates the Legendre equation (Eq. 17), where this form makes physical solutions possible.</p>
+    <div class="eq big"><div class="m">\[ \frac{r^{2}}{R(r)}\frac{\partial^{2}R(r)}{\partial r^{2}} + \frac{2r}{R(r)}\frac{\partial R(r)}{\partial r} + \frac{2\mu}{\hbar^{2}}\left(\frac{r e^{2}}{4\pi\epsilon_{0}} + E r^{2}\right) = l(l+1) \]</div><div class="n">(10)</div></div>
+    <p class="note"><b>Radial equation.</b> The energy E appears only here, so this equation will fix the energy levels.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 11-12 -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>Separating θ from φ</h2>
+  <div class="content">
+    <div class="eq big"><div class="m">\[ \frac{1}{\Theta(\theta)}\frac{d^{2}\Theta}{d\theta^{2}} + \frac{\cos\theta}{\Theta(\theta)\sin\theta}\frac{d\Theta}{d\theta} + \frac{1}{\Phi(\phi)\sin^{2}\theta}\frac{d^{2}\Phi}{d\phi^{2}} = -l(l+1) \]</div><div class="n">(11)</div></div>
+    <p class="note">The angular part is factored again as \(Y(\theta,\phi)=\Theta(\theta)\,\Phi(\phi)\), and the partial derivatives become ordinary ones.</p>
+    <div class="eq big"><div class="m">\[ \frac{\sin^{2}\theta}{\Theta(\theta)}\frac{d^{2}\Theta}{d\theta^{2}} + \frac{\sin\theta\cos\theta}{\Theta(\theta)}\frac{d\Theta}{d\theta} + \frac{1}{\Phi(\phi)}\frac{d^{2}\Phi}{d\phi^{2}} = -l(l+1)\sin^{2}\theta \]</div><div class="n">(12)</div></div>
+    <p class="note">Multiplying by \(\sin^2\theta\) isolates all φ-dependence in <b>one term</b>. That term must therefore be a constant on its own.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 13-14 -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>The φ equation and the magnetic number m</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ \frac{1}{\Phi(\phi)}\frac{d^{2}\Phi}{d\phi^{2}} = -m^{2} \]</div><div class="n">(13)<span class="fix">✎</span></div></div>
+    <p class="note">This is the azimuthal equation. Writing the constant as \(-m^2\) (needed for consistency with Eq. 15) gives oscillating solutions.</p>
+    <div class="eq"><div class="m">\[ \Phi(\phi) = A\,e^{-im\phi} + B\,e^{im\phi} \]</div><div class="n">(14)</div></div>
+    <p class="note">A and B are constants. Going once around the z-axis must return the same value, \(\Phi(\phi+2\pi)=\Phi(\phi)\), so <b>m must be an integer</b>. This is the origin of the magnetic quantum number.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 15-16 -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>The θ equation</h2>
+  <div class="content">
+    <div class="eq big"><div class="m">\[ \frac{\sin^{2}\theta}{\Theta(\theta)}\frac{d^{2}\Theta}{d\theta^{2}} + \frac{\sin\theta\cos\theta}{\Theta(\theta)}\frac{d\Theta}{d\theta} - m^{2} = -l(l+1)\sin^{2}\theta \]</div><div class="n">(15)</div></div>
+    <p class="note">Substituting Eq. 13 into Eq. 12 replaces the φ-term with \(-m^2\). Only θ remains.</p>
+    <div class="eq big"><div class="m">\[ \sin^{2}\theta\,\frac{d^{2}\Theta}{d\theta^{2}} + \sin\theta\cos\theta\,\frac{d\Theta}{d\theta} + \left[l(l+1)\sin^{2}\theta - m^{2}\right]\Theta(\theta) = 0 \]</div><div class="n">(16)</div></div>
+    <p class="note">Multiplying through by Θ(θ) gives a linear ODE coupling the two angular numbers l and m.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- subst + Eq 17 -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>Associated Legendre differential equation</h2>
+  <div class="content">
+    <div class="eq big"><div class="m">\[ \frac{d\Theta}{d\theta} = -\sin\theta\,\frac{d\Theta}{dx};\qquad \frac{d^{2}\Theta}{d\theta^{2}} = \sin^{2}\theta\,\frac{d^{2}\Theta}{dx^{2}} - \cos\theta\,\frac{d\Theta}{dx};\qquad \sin^{2}\theta = 1 - x^{2} \]</div><div class="n">(subst.)</div></div>
+    <p class="note">Substitute \(\cos\theta \to x\) and \(\Theta \to y\). The chain rule converts every θ-derivative into an x-derivative.</p>
+    <div class="eq"><div class="m">\[ (1-x^{2})\frac{d^{2}y}{dx^{2}} - 2x\frac{dy}{dx} + \left[l(l+1) - \frac{m^{2}}{1-x^{2}}\right]y = 0 \]</div><div class="n">(17)</div></div>
+    <p class="note">This is the classical <b>Associated Legendre equation</b>. Its solutions stay finite on \(-1\le x\le 1\) only when l is a non-negative integer with \(|m|\le l\). That requirement is why the constant was written as l(l+1).</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 18 -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>Associated Legendre polynomials</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ P_{l}^{m}(x) = \frac{(-1)^{m}}{2^{l}\, l!}\,(1-x^{2})^{m/2}\,\frac{d^{\,l+m}}{dx^{\,l+m}}\,(x^{2}-1)^{l} \]</div><div class="n">(18)</div></div>
+    <ul class="pts">
+      <li>A Rodrigues-type formula: differentiate \((x^2-1)^l\) a total of l + m times.</li>
+      <li>The factor \((-1)^m\) is the Condon–Shortley phase convention.</li>
+      <li>Example: \(P_1^0(x) = \tfrac{1}{2}\tfrac{d}{dx}(x^2-1) = x = \cos\theta\), the shape of a p<sub>z</sub> orbital.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 19-20 -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>Spherical harmonics</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ Y_{l,m}(\theta,\phi) = N\,P_{l}^{m}(\cos\theta)\,e^{im\phi} \]</div><div class="n">(19)</div></div>
+    <p class="note">Combining the θ and φ solutions gives the <b>spherical harmonics</b>, which describe the angular shape of every orbital.</p>
+    <div class="eq"><div class="m">\[ N = \sqrt{\frac{(2l+1)}{4\pi}\,\frac{(l-m)!}{(l+m)!}} \]</div><div class="n">(20)<span class="fix">✎</span></div></div>
+    <p class="note">The normalization constant makes the \(Y_{l,m}\) <b>orthonormal</b>: \(\int Y^{*}_{l,m}Y_{l',m'}\,d\Omega = \delta_{ll'}\delta_{mm'}\).</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 21-22 -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>The radial equation and Laguerre polynomials</h2>
+  <div class="content">
+    <div class="eq big"><div class="m">\[ \frac{d^{2}R(r)}{dr^{2}} + \frac{2}{r}\frac{dR}{dr} + \left[\frac{2\mu}{\hbar^{2}}\left(\frac{e^{2}}{4\pi\epsilon_{0} r} + E\right) - \frac{l(l+1)}{r^{2}}\right]R(r) = 0 \]</div><div class="n">(21)</div></div>
+    <p class="note">Eq. 10 rearranged. The term \(l(l+1)/r^2\) is a <b>centrifugal barrier</b> that keeps electrons with angular momentum away from the nucleus.</p>
+    <div class="eq big"><div class="m">\[ \int_{0}^{\infty} e^{-\rho}\,\rho^{2l}\left[L_{n+l}^{2l+1}(\rho)\right]^{2}\rho^{2}\,d\rho = \frac{2n\left[(n+l)!\right]^{3}}{(n-l-1)!} \]</div><div class="n">(22)</div></div>
+    <p class="note">The solutions are <b>associated Laguerre polynomials</b>, and this integral gives their normalization. Here the paper uses the older index convention \(L_{n+l}^{2l+1}\). Eq. 23 uses the modern \(L_{n-l-1}^{2l+1}\); both label a polynomial of degree n − l − 1.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 23 -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>The radial wavefunction R(r)</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ R(r) = \sqrt{\frac{(n-l-1)!}{2n\left[(n+l)!\right]^{3}}}\;\left(\frac{2}{n a_{0}}\right)^{3/2} e^{-\rho/2}\,\rho^{l}\,L_{n-l-1}^{2l+1}(\rho) \]</div><div class="n">(23)</div></div>
+    <div class="eq"><div class="m">\[ \rho = \frac{2r}{n a_{0}},\qquad a_{0} = \frac{\hbar^{2}}{m e^{2}}\ \ \left(\text{SI: } \frac{4\pi\epsilon_0\hbar^2}{m e^2}\approx 0.529\ \text{Å}\right) \]</div><div class="n">(defs)<span class="fix">✎</span></div></div>
+    <ul class="pts">
+      <li>\(e^{-\rho/2}\): the electron is bound, so the probability decays far from the nucleus.</li>
+      <li>\(\rho^{l}\): for l > 0, the wavefunction vanishes at the nucleus.</li>
+      <li>The Laguerre polynomial adds n − l − 1 radial nodes. a<sub>0</sub> is the Bohr radius.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 24 -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>The complete stationary state</h2>
+  <div class="content">
+    <div class="eq big"><div class="m">\[ \Psi(r,\theta,\phi) = \sqrt{\frac{(n-l-1)!}{2n\left[(n+l)!\right]^{3}}}\left(\frac{2}{n a_{0}}\right)^{3/2} \times e^{-\rho/2}\,\rho^{l}\,L_{n-l-1}^{2l+1}(\rho)\;Y_{l,m}(\theta,\phi) \]</div><div class="n">(24)</div></div>
+    <p class="note">Multiplying the radial solution (Eq. 23) by the angular solution (Eq. 19) gives the <b>exact solution</b> of the time-independent Schrödinger equation for hydrogen. Each factor came from one variable alone.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 25 + quantum numbers -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>Everything written out, and the three quantum numbers</h2>
+  <div class="content">
+    <div class="eq xl"><div class="m">\[ \begin{aligned} \Psi(r,\theta,\phi) = &\sqrt{\frac{(2l+1)}{4\pi}\frac{(l-m)!}{(l+m)!}}\;\sqrt{\frac{(n-l-1)!}{2n\left[(n+l)!\right]^{3}}}\left(\frac{2}{n a_{0}}\right)^{3/2} \\ &\times e^{-\rho/2}\,\rho^{l}\,L_{n-l-1}^{2l+1}(\rho)\,P_{l}^{m}(\cos\theta)\,e^{im\phi} \end{aligned} \]</div><div class="n">(25)</div></div>
+    <div class="eq big"><div class="m">\[ n = 1,2,3,\dots \qquad l = 0,1,2,\dots,n-1 \qquad m = -l,-l+1,\dots,0,\dots,l-1,l \]</div><div class="n">(ranges)</div></div>
+    <p class="note">n is the principal number, l the azimuthal number, and m the magnetic number. Ψ itself is not observable. <b>|Ψ|² gives the probability density</b> of finding the electron at a given place and time.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Orbitals: |Psi|^2 from Eq. 25, computed in lecture.ts -->
+<section class="slide">
+  <div class="kicker">Hydrogen atom</div>
+  <h2>What |Ψ|² looks like</h2>
+  <div class="content orbitals">
+    <div class="col">
+      <p class="note">Each image is a slice through the nucleus of \(|\Psi_{n,l,0}|^2\) from Eq. 25, computed as this slide loads. Brighter means the electron is more likely to be found there.</p>
+      <p class="note">The dark rings are the n − l − 1 radial nodes. The dark cones are the l angular nodes.</p>
+      <p class="note small">The vertical axis is z. Brightness follows \(\sqrt{|\Psi|^2}\), so the faint outer lobes stay visible. Each image has its own scale, and the field of view grows with n.</p>
+    </div>
+    <div class="orbital-grid">
+      <figure><canvas data-orbital="1,0" width="380" height="380"></canvas><figcaption><b>1s</b> n = 1, l = 0, m = 0</figcaption></figure>
+      <figure><canvas data-orbital="2,0" width="380" height="380"></canvas><figcaption><b>2s</b> n = 2, l = 0, m = 0</figcaption></figure>
+      <figure><canvas data-orbital="2,1" width="380" height="380"></canvas><figcaption><b>2p</b> n = 2, l = 1, m = 0</figcaption></figure>
+      <figure><canvas data-orbital="3,0" width="380" height="380"></canvas><figcaption><b>3s</b> n = 3, l = 0, m = 0</figcaption></figure>
+      <figure><canvas data-orbital="3,1" width="380" height="380"></canvas><figcaption><b>3p</b> n = 3, l = 1, m = 0</figcaption></figure>
+      <figure><canvas data-orbital="3,2" width="380" height="380"></canvas><figcaption><b>3d</b> n = 3, l = 2, m = 0</figcaption></figure>
+      <figure><canvas data-orbital="4,2" width="380" height="380"></canvas><figcaption><b>4d</b> n = 4, l = 2, m = 0</figcaption></figure>
+      <figure><canvas data-orbital="4,3" width="380" height="380"></canvas><figcaption><b>4f</b> n = 4, l = 3, m = 0</figcaption></figure>
+    </div>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- SECTION 2 -->
+<section class="slide section">
+  <div class="big">2</div>
+  <h2>Nuclear Spin &amp; the Zeeman Effect</h2>
+  <p>A nucleus with spin behaves like a tiny magnet. In a field, its energy splits, and that splitting sets the frequency MRI uses.</p>
+</section>
+
+<!-- Eq 26-28 -->
+<section class="slide">
+  <div class="kicker">Nuclear spin</div>
+  <h2>Building the total nuclear angular momentum</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ \mathbf j_{i} = \mathbf l_{i} + \mathbf s_{i} \]</div><div class="n">(26)</div></div>
+    <p class="note">Each nucleon (proton or neutron) carries orbital angular momentum \(\mathbf l_i\) and intrinsic spin \(\mathbf s_i\).</p>
+    <div class="eq"><div class="m">\[ \mathbf J = \sum_{i}\mathbf j_{i} = \sum_{i}\left(\mathbf l_{i} + \mathbf s_{i}\right) \]</div><div class="n">(27)</div></div>
+    <div class="eq"><div class="m">\[ \mathbf J = \mathbf L + \mathbf S \]</div><div class="n">(28)</div></div>
+    <p class="note">What physicists call the <b>"nuclear spin"</b> is this total J, which includes orbital motion as well as the summed spins of the nucleons.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 29-31 -->
+<section class="slide">
+  <div class="kicker">Nuclear spin</div>
+  <h2>Quantized magnitudes and projections</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ L^{2} = l(l+1)\,\hbar^{2}\qquad \text{with } l = 0,1,2,\dots \]</div><div class="n">(29)</div></div>
+    <div class="eq"><div class="m">\[ L_{z} = m_{l}\,\hbar \]</div><div class="n">(30)</div></div>
+    <p class="note">For each l there are 2l + 1 integer values of m<sub>l</sub>, from −l to l. Only the z-projection of L can be sharp, not its full direction.</p>
+    <div class="eq"><div class="m">\[ S^{2} = s(s+1)\,\hbar^{2}\qquad \text{with } s = 0,\tfrac12,1,\tfrac32,\dots \qquad S_{z} = m_{s}\hbar \]</div><div class="n">(31)</div></div>
+    <p class="note">Spin can be half-integer, with 2s + 1 values of m<sub>s</sub>. <b>MRI needs s ≠ 0.</b> The proton (¹H) is the main clinical target because it is so abundant in tissue.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 32 -->
+<section class="slide">
+  <div class="kicker">Nuclear spin</div>
+  <h2>Two spin states: the eigenvalue equation</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ S_{z}\,|m_{s}\rangle = m_{s}\,|m_{s}\rangle \]</div><div class="n">(32)</div></div>
+    <ul class="pts">
+      <li>The proton is a fermion with s = ½, so there are exactly two states: \(|+\tfrac12\rangle\) and \(|-\tfrac12\rangle\).</li>
+      <li>Every observable has an operator. Measuring \(S_z\) returns the eigenvalue m<sub>s</sub>, physically \(\pm\hbar/2\).</li>
+      <li>Here spin is written in units of ħ. The ħ reappears explicitly in the Hamiltonian (Eq. 35).</li>
+    </ul>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 33-34 -->
+<section class="slide">
+  <div class="kicker">Voxel magnetization</div>
+  <h2>Spin makes the nucleus a magnet</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ \vec\mu = \gamma\,\mathbf S \]</div><div class="n">(33)</div></div>
+    <p class="note">The magnetic moment is proportional to spin. The constant γ is the <b>gyromagnetic ratio</b>. For the proton, \(\gamma = 2.675\times10^{8}\ \text{rad s}^{-1}\text{T}^{-1}\) (γ/2π ≈ <span data-gammabar></span> MHz/T).</p>
+    <div class="eq"><div class="m">\[ E = -\vec\mu\cdot\mathbf B \]</div><div class="n">(34)</div></div>
+    <p class="note">This is the classical energy of a dipole in a field. Alignment with B lowers the energy. In a field, the previously degenerate ground state <b>splits</b>.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 35-37 -->
+<section class="slide">
+  <div class="kicker">Voxel magnetization</div>
+  <h2>The spin Hamiltonian and its eigenstates</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ H = -\hbar\gamma\,\mathbf S\cdot\mathbf B \]</div><div class="n">(35)<span class="fix">✎</span></div></div>
+    <p class="note">Combining Eqs. 33 and 34 turns the classical energy into a quantum operator.</p>
+    <div class="eq"><div class="m">\[ H = -\hbar\gamma\,S_{z}B_{z} \]</div><div class="n">(36)</div></div>
+    <p class="note">The main field points along z, so only \(S_z\) matters.</p>
+    <div class="eq"><div class="m">\[ H|m_{s}\rangle = -\hbar\gamma B_{z}S_{z}|m_{s}\rangle = -\hbar\gamma B_{z}\,m_{s}\,|m_{s}\rangle \]</div><div class="n">(37)</div></div>
+    <p class="note">The spin states \(|m_s\rangle\) are already <b>energy eigenstates</b>, so no new diagonalization is needed.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 38-40 + Zeeman SVG -->
+<section class="slide">
+  <div class="kicker">Voxel magnetization</div>
+  <h2>Energy levels split in a magnetic field</h2>
+  <div class="split">
+    <div class="col">
+      <div class="eq"><div class="m">\[ E = -\hbar\gamma B_{z}\,m_{s} \]</div><div class="n">(38)</div></div>
+      <div class="eq"><div class="m">\[ \Delta E = E_{m_s=-1/2} - E_{m_s=1/2} = \hbar\gamma B_{z} \]</div><div class="n">(39)</div></div>
+      <div class="eq"><div class="m">\[ \Delta E = \hbar\gamma B_{z} = \hbar\omega \]</div><div class="n">(40)</div></div>
+      <p class="note">Spin-up (m<sub>s</sub> = +½) is the lower level and spin-down the higher. The gap <b>grows linearly with B</b>. A photon of energy ħω equal to the gap drives transitions between the two levels.</p>
+    </div>
+    <svg viewBox="0 0 420 300" width="100%">
+      <line x1="40" y1="20" x2="40" y2="260" stroke="#e8eefa" stroke-width="1.5"/>
+      <line x1="40" y1="260" x2="400" y2="260" stroke="#e8eefa" stroke-width="1.5"/>
+      <text x="14" y="30" font-size="14" fill="#93a5c6">E</text>
+      <text x="386" y="282" font-size="14" fill="#93a5c6">B</text>
+      <line x1="40" y1="140" x2="120" y2="140" stroke="#e8eefa" stroke-width="3"/>
+      <line x1="120" y1="140" x2="390" y2="50" stroke="#c9d3e8" stroke-width="3"/>
+      <line x1="120" y1="140" x2="390" y2="230" stroke="#ffb84d" stroke-width="3"/>
+      <line x1="120" y1="140" x2="390" y2="140" stroke="#5d6f91" stroke-dasharray="5 5"/>
+      <text x="292" y="62" font-size="14" fill="#c9d3e8">m = −½ (spin-down)</text>
+      <text x="292" y="246" font-size="14" fill="#ffb84d">m = +½ (spin-up)</text>
+      <line x1="320" y1="74" x2="320" y2="206" stroke="#e8eefa" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+      <text x="328" y="146" font-size="16" fill="#e8eefa">ΔE = ħγB₀</text>
+      <line x1="320" y1="206" x2="320" y2="260" stroke="#5d6f91" stroke-dasharray="3 4"/>
+      <text x="312" y="278" font-size="14" fill="#93a5c6">B₀</text>
+      <text x="48" y="130" font-size="13" fill="#93a5c6">B = 0</text>
+      <defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e8eefa"/></marker></defs>
+    </svg>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- SPIN: Resonance is sharp: the Rabi formula -->
+<section class="slide spin-eq">
+  <div class="kicker">Zeeman effect</div>
+  <h2>Resonance is sharp: the Rabi formula</h2>
+  <div class="content">
+    <div class="eq"><div class="m" data-eq="rabi"></div><div class="n">(Rabi)</div></div>
+    <p class="note">A field oscillating at angular frequency ω, with strength ω<sub>1</sub> = γB<sub>1</sub>, drives the two-level system. At resonance (Δω = ω − ω<sub>0</sub> = 0) the flip probability reaches 1. Off resonance it can never exceed <b>ω<sub>1</sub>²/(ω<sub>1</sub>² + Δω²)</b>: small, but never exactly zero.</p>
+    <p class="note">Clinical RF is a coherent near field rather than single photons. The photon is the picture of the energy match in Eq. 40.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- LIVE: zeeman 0-3 -->
+<section class="slide live" data-scene="zeeman" data-beats="0-3">
+  <div class="live-card"><div class="kicker">Live simulation</div><h2>Two energy levels</h2>
+  <p class="note">The gap ΔE = ħγB<sub>z</sub> grows with the field. A pulse at the matching frequency flips the spin; a miss barely moves it, by exactly the Rabi limit.</p>
+  <p class="note hint">Arrow keys step through the simulation, then on to the next slide. Every control stays live.</p></div>
+</section>
+
+
+
+<!-- Eq 41 Larmor -->
+<section class="slide">
+  <div class="kicker">The key result</div>
+  <h2>The Larmor equation</h2>
+  <div class="split">
+    <div class="col">
+      <div class="eq" style="font-size:34px"><div class="m">\[ \omega_{0} = \gamma B_{0} \]</div><div class="n">(41)</div></div>
+      <p class="note">With \(B_0 = B_z\), this is the foundation of all NMR. The resonance frequency is set entirely by the <b>nucleus</b> (through γ) and the <b>field</b> (through B<sub>0</sub>). Change the field locally and you change the frequency locally, which is how MRI locates signal in space.</p>
+    </div>
+    <table class="t">
+      <tr><th>B₀</th><th>Proton Larmor frequency</th></tr>
+      <tr><td>0.5 T</td><td>≈ <span data-larmor="0.5"></span> MHz</td></tr>
+      <tr><td>1.5 T</td><td>≈ <span data-larmor="1.5"></span> MHz</td></tr>
+      <tr><td>3.0 T</td><td>≈ <span data-larmor="3.0"></span> MHz</td></tr>
+      <tr><td>7.0 T</td><td>≈ <span data-larmor="7.0"></span> MHz</td></tr>
+      <tr><td colspan="2" class="small">f₀ = γB₀ / 2π, with γ/2π ≈ <span data-gammabar></span> MHz/T: radio frequencies</td></tr>
+    </table>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- LIVE: proton 0-3 -->
+<section class="slide live" data-scene="proton" data-beats="0-3">
+  <div class="live-card"><div class="kicker">Live simulation</div><h2>One proton precessing in B<sub>0</sub></h2>
+  <p class="note">Drag B<sub>0</sub> from 0.2 to 7 T and watch f<sub>0</sub> = γB<sub>0</sub>/2π change. The motion is slowed by a factor computed on screen.</p>
+  <p class="note hint">Arrow keys step through the simulation, then on to the next slide. Every control stays live.</p></div>
+</section>
+
+
+<!-- SECTION 3 -->
+<section class="slide section">
+  <div class="big">3</div>
+  <h2>From One Spin to a Voxel</h2>
+  <p>A voxel contains enormous numbers of protons. Statistics turns their tiny population imbalance into a measurable magnetization.</p>
+</section>
+
+<!-- Eq 42-44 -->
+<section class="slide">
+  <div class="kicker">Ensembles</div>
+  <h2>A general spin state and its expectation value</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ |\Psi\rangle = \sum_{m_{s}} a_{m_{s}}\,|m_{s}\rangle \]</div><div class="n">(42)</div></div>
+    <p class="note">A single nucleus can be in any linear combination of its spin states.</p>
+    <div class="eq"><div class="m">\[ \langle\Psi|S_{z}|\Psi\rangle = \sum_{m_{s}} |a_{m_{s}}|^{2}\,m_{s} \]</div><div class="n">(43)</div></div>
+    <p class="note">\(|a_{m_s}|^2\) is the <b>probability</b> of finding the nucleus in state m<sub>s</sub>. The expectation value is a probability-weighted average.</p>
+    <div class="eq"><div class="m">\[ |\Psi\rangle = a_{+\frac12}\,\left|+\tfrac12\right\rangle + a_{-\frac12}\,\left|-\tfrac12\right\rangle \]</div><div class="n">(44)</div></div>
+    <p class="note">For the proton, the sum has just two terms.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 45-46 -->
+<section class="slide">
+  <div class="kicker">Ensembles</div>
+  <h2>Boltzmann populations</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ \frac{|a_{-1/2}|^{2}}{|a_{+1/2}|^{2}} = \exp\!\left(-\frac{\Delta E}{k_{B}T}\right) = \exp\!\left(-\frac{\hbar\gamma B_{0}}{k_{B}T}\right) \]</div><div class="n">(45)</div></div>
+    <p class="note">At thermal equilibrium, the higher-energy spin-down state is slightly <b>less populated</b> than spin-up, following Boltzmann statistics.</p>
+    <div class="eq"><div class="m">\[ \frac{|a_{-1/2}|^{2}}{|a_{+1/2}|^{2}} \approx 1 - \frac{\hbar\gamma B_{0}}{k_{B}T} \]</div><div class="n">(46)</div></div>
+    <div class="callout">Why the expansion is valid: at 1.5 T and body temperature, \(\hbar\gamma B_0 \approx 4.2\times10^{-26}\) J while \(k_BT \approx 4.3\times10^{-21}\) J. Their ratio is about 10⁻⁵, so \(k_BT \gg \hbar\gamma B_0\) and first order is essentially exact.</div>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 47-48 -->
+<section class="slide">
+  <div class="kicker">Ensembles</div>
+  <h2>The tiny excess that makes MRI possible</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ |a_{+1/2}|^{2} - |a_{-1/2}|^{2} \approx |a_{+1/2}|^{2}\cdot\frac{\hbar\gamma B_{0}}{k_{B}T} \approx \frac{\hbar\gamma B_{0}}{2k_{B}T} \]</div><div class="n">(47)</div></div>
+    <p class="note">The last step uses \(|a_{+1/2}|^2 \approx \tfrac12\), since the populations are almost equal. At 1.5 T this is only about <b>5 excess spins per million</b>.</p>
+    <div class="eq"><div class="m">\[ M = \frac{\rho\,\gamma^{2}\hbar^{2}B_{0}}{4k_{B}T} \]</div><div class="n">(48)</div></div>
+    <p class="note">The result is spin density ρ × population excess × moment per spin (γħ/2). M is a <b>vector</b> aligned with B<sub>0</sub>. Since M ∝ B<sub>0</sub>/T, stronger magnets give more signal.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- SPIN: Why the textbook spins sit on cones -->
+<section class="slide spin-eq">
+  <div class="kicker">Ensembles</div>
+  <h2>Why the textbook spins sit on cones</h2>
+  <div class="content">
+    <div class="eq"><div class="m" data-eq="cone"></div><div class="n">(from Eq. 31)</div></div>
+    <p class="note">With |S| = √(s(s+1)) ħ and S<sub>z</sub> = m<sub>s</sub>ħ, the angle between S and the field obeys cos θ = m<sub>s</sub>/√(s(s+1)). For s = ½ this is 54.7°.</p>
+    <p class="note">This is <b>bookkeeping</b>, not a picture of where the spin points: the transverse components of a single eigenstate are undetermined, and they cancel over an ensemble. Only the excess along z (Eq. 47) survives as M (Eq. 48).</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- LIVE: crowd 0-3 -->
+<section class="slide live" data-scene="crowd" data-beats="0-3">
+  <div class="live-card"><div class="kicker">Live simulation</div><h2>Ten thousand spins</h2>
+  <p class="note">The true excess is a few parts per million, less than one spin in this crowd. A labelled toggle exaggerates it so the net magnetization M emerges.</p>
+  <p class="note hint">Arrow keys step through the simulation, then on to the next slide. Every control stays live.</p></div>
+</section>
+
+
+
+<!-- RF + selectivity (no eqs) -->
+<section class="slide">
+  <div class="kicker">Excitation &amp; selectivity</div>
+  <h2>Tipping the magnetization with RF pulses</h2>
+  <div class="split" style="align-items:start">
+    <ul class="pts">
+      <li>An antenna transmits at the <b>Larmor frequency</b>. The voxel's nuclei absorb energy and resonate.</li>
+      <li><b>M</b> spirals away from <b>B</b>₀. The tilt is the <b>flip angle α</b>, set by pulse amplitude and duration: microseconds for a short hard pulse, milliseconds for a slice-selective one.</li>
+      <li><b>90° pulse:</b> M lies in the xy-plane and M<sub>z</sub> = 0. The two populations are equal, yet the spins precess in step: that coherence is what the coil detects.</li>
+      <li><b>180° pulse:</b> M is inverted.</li>
+    </ul>
+    <ul class="pts">
+      <li>A <b>magnetic gradient</b> gives each position a slightly different field, and therefore a different Larmor frequency.</li>
+      <li>Only voxels whose frequency lies within the pulse bandwidth (typically a few kHz) are excited, which selects a <b>slice</b> perpendicular to the gradient.</li>
+      <li>Slice thickness depends on the gradient strength and the bandwidth.</li>
+      <li>Pulses repeated at chosen intervals form a <b>pulse sequence</b>.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- SPIN: Flip angle and the effective field -->
+<section class="slide spin-eq">
+  <div class="kicker">Excitation</div>
+  <h2>Flip angle and the effective field</h2>
+  <div class="content">
+    <div class="eq"><div class="m" data-eq="flip"></div><div class="n">(flip angle)</div></div>
+    <p class="note">A resonant field B<sub>1</sub> held for a time τ turns M by α = γB<sub>1</sub>τ. Ten microtesla for about 1.2 ms gives 180°.</p>
+    <div class="eq"><div class="m" data-eq="rotframe"></div><div class="n">(rotating frame)</div></div>
+    <p class="note">Seen from a frame turning at ω<sub>RF</sub>, B<sub>0</sub> almost vanishes. On resonance only B<sub>1</sub> remains, and M simply rotates about it: the lab-frame spiral becomes a clean arc.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- LIVE: rf 0-3 -->
+<section class="slide live" data-scene="rf" data-beats="0-3">
+  <div class="live-card"><div class="kicker">Live simulation</div><h2>RF pulse: lab frame and rotating frame</h2>
+  <p class="note">Apply 90° and 180° pulses. Toggle the rotating frame to see the same physics as an arc instead of a spiral.</p>
+  <p class="note hint">Arrow keys step through the simulation, then on to the next slide. Every control stays live.</p></div>
+</section>
+
+
+
+<!-- SECTION 4 -->
+<section class="slide section">
+  <div class="big">4</div>
+  <h2>Dynamics, Relaxation &amp; the Signal</h2>
+  <p>How the magnetization evolves after excitation, and how its motion becomes a voltage in a coil.</p>
+</section>
+
+<!-- Eq 49-51 Bloch -->
+<section class="slide">
+  <div class="kicker">Time evolution</div>
+  <h2>The Bloch equations</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ \frac{\partial M_{x}}{\partial t} = \gamma\left(\mathbf M\times\mathbf B\right)_{x} - \frac{M_{x}}{T_{2}} \]</div><div class="n">(49)</div></div>
+    <div class="eq"><div class="m">\[ \frac{\partial M_{y}}{\partial t} = \gamma\left(\mathbf M\times\mathbf B\right)_{y} - \frac{M_{y}}{T_{2}} \]</div><div class="n">(50)</div></div>
+    <div class="eq"><div class="m">\[ \frac{\partial M_{z}}{\partial t} = \gamma\left(\mathbf M\times\mathbf B\right)_{z} - \frac{M_{z} - M_{0}}{T_{1}} \]</div><div class="n">(51)<span class="fix">✎</span></div></div>
+    <p class="note">The cross product makes M <b>precess</b> about B. The extra terms model relaxation: transverse components decay with time constant T<sub>2</sub>, and the longitudinal component returns to equilibrium \(M_0 = M\) with time constant T<sub>1</sub>.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 52-54 + curves -->
+<section class="slide">
+  <div class="kicker">Time evolution</div>
+  <h2>Solutions after the RF pulse is switched off</h2>
+  <div class="split">
+    <div class="col">
+      <div class="eq big"><div class="m">\[ M_{x}(t) = \left[M_{x}(0)\cos(\omega_{0}t) + M_{y}(0)\sin(\omega_{0}t)\right] e^{-t/T_{2}} \]</div><div class="n">(52)</div></div>
+      <div class="eq big"><div class="m">\[ M_{y}(t) = \left[M_{y}(0)\cos(\omega_{0}t) - M_{x}(0)\sin(\omega_{0}t)\right] e^{-t/T_{2}} \]</div><div class="n">(53)</div></div>
+      <div class="eq big"><div class="m">\[ M_{z}(t) = M_{z}(0)\,e^{-t/T_{1}} + M_{0}\left(1 - e^{-t/T_{1}}\right) \]</div><div class="n">(54)</div></div>
+      <p class="note">The transverse part <b>rotates at ω₀ while shrinking</b>. The longitudinal part <b>grows back</b> toward M₀.</p>
+    </div>
+    <svg viewBox="0 0 420 250" width="100%">
+      <line x1="40" y1="20" x2="40" y2="190" stroke="#e8eefa" stroke-width="1.5"/>
+      <line x1="40" y1="190" x2="405" y2="190" stroke="#e8eefa" stroke-width="1.5"/>
+      <line x1="40" y1="30" x2="405" y2="30" stroke="#22325a" stroke-dasharray="4 4"/>
+      <text x="14" y="34" font-size="13" fill="#93a5c6">M₀</text>
+      <text x="380" y="210" font-size="13" fill="#93a5c6">t</text>
+      <polyline fill="none" stroke="#ffb84d" stroke-width="3" points="40,190 58,154.6 76,127.1 94,105.5 112,88.9 148,65.7 184,51.6 220,43.1 256,38 328,32.9 400,31.1"/>
+      <polyline fill="none" stroke="#4fd8eb" stroke-width="3" points="40,30 44.5,65.4 49,92.9 53.5,114.5 58,131.1 67,154.3 76,168.4 94,182 112,187.1 148,189.6 400,190"/>
+      <line x1="112" y1="88.9" x2="112" y2="190" stroke="#ffb84d" stroke-dasharray="3 3"/>
+      <line x1="40" y1="88.9" x2="112" y2="88.9" stroke="#ffb84d" stroke-dasharray="3 3"/>
+      <text x="104" y="206" font-size="13" fill="#ffb84d">T₁</text>
+      <text x="52" y="206" font-size="13" fill="#4fd8eb">T₂</text>
+      <text x="200" y="74" font-size="14" fill="#ffb84d">M_z: recovers (T₁)</text>
+      <text x="120" y="170" font-size="14" fill="#4fd8eb">M_xy: decays (T₂)</text>
+      <text x="44" y="236" font-size="13" fill="#93a5c6">Both happen together; T₂ ≪ T₁. At t = T₁, M_z reaches 63% of M₀.</text>
+    </svg>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- SPIN: T<sub>2</sub>*, and how a 180° pulse undoes it -->
+<section class="slide spin-eq">
+  <div class="kicker">Relaxation</div>
+  <h2>T<sub>2</sub>*, and how a 180° pulse undoes it</h2>
+  <div class="content">
+    <div class="eq"><div class="m" data-eq="t2star"></div><div class="n">(T₂*)</div></div>
+    <p class="note">Static field differences ΔB make some spins run fast and others slow, so the transverse sum fades faster than T<sub>2</sub> alone allows. A Lorentzian spread of ΔB gives an exact exponential with time constant T<sub>2</sub>*.</p>
+    <div class="eq"><div class="m" data-eq="echo"></div><div class="n">(spin echo)</div></div>
+    <p class="note">A 180° pulse at time τ mirrors every phase. Fast spins now trail and catch up exactly at 2τ, so static dephasing cancels and only true T<sub>2</sub> loss remains.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- LIVE: relax 0-4 -->
+<section class="slide live" data-scene="relax" data-beats="0-4">
+  <div class="live-card"><div class="kicker">Live simulation</div><h2>Relaxation and the spin echo</h2>
+  <p class="note">Live plots of M<sub>z</sub>(t) and |M<sub>xy</sub>|(t) against the analytic curves of Eqs. 52–54, then a spin echo with its amplitude measured against e<sup>−2τ/T₂</sup>.</p>
+  <p class="note hint">Arrow keys step through the simulation, then on to the next slide. Every control stays live.</p></div>
+</section>
+
+
+
+<!-- Eq 55-56 -->
+<section class="slide">
+  <div class="kicker">Signal detection</div>
+  <h2>From changing magnetization to a voltage</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ \text{emf} = -\frac{d\Phi}{dt}\qquad\qquad \Phi = \int_{S}\mathbf B\cdot d\mathbf s \]</div><div class="n">(55)</div></div>
+    <p class="note">A changing magnetic flux through the receive coil induces an electromotive force. That voltage is the measured signal, called the <b>Free Induction Decay (FID)</b>: a damped sinusoid at the precession frequency.</p>
+    <div class="eq"><div class="m">\[ \mathbf J_{M}(\mathbf r,t) = \vec\nabla\times\mathbf M(\mathbf r,t) \]</div><div class="n">(56)</div></div>
+    <p class="note">The sample's magnetization acts like an <b>effective current density</b>, so it can be treated as an ordinary magnetic-field source.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 57-58 -->
+<section class="slide">
+  <div class="kicker">Signal detection</div>
+  <h2>Expressing the flux with the vector potential</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ \mathbf A(\mathbf r) = \frac{\mu_{0}}{4\pi}\int\frac{\mathbf J(\mathbf r')}{|\mathbf r - \mathbf r'|}\,d\mathbf r' \]</div><div class="n">(57)</div></div>
+    <p class="note">The vector potential generated by any current distribution. The field follows from it as \(\mathbf B = \vec\nabla\times\mathbf A\).</p>
+    <div class="eq"><div class="m">\[ \Phi = \int_{S}\mathbf B\cdot d\mathbf s = \int\left(\vec\nabla\times\mathbf A\right)\cdot d\mathbf s = \oint\mathbf A\cdot d\mathbf l \]</div><div class="n">(58)</div></div>
+    <p class="note">Stokes' theorem turns the surface integral of B into a <b>line integral of A around the coil wire</b>, which is easier to work with.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 59-60 -->
+<section class="slide">
+  <div class="kicker">Signal detection</div>
+  <h2>Flux produced by the magnetization</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ \Phi_{M} = \oint d\mathbf l\cdot\frac{\mu_{0}}{4\pi}\int\frac{\vec\nabla'\times\mathbf M(\mathbf r')}{|\mathbf r - \mathbf r'|}\,d\mathbf r' \]</div><div class="n">(59)</div></div>
+    <p class="note">Substitute the magnetization current (Eq. 56) into A (Eq. 57), then into the line integral (Eq. 58).</p>
+    <div class="eq"><div class="m">\[ \Phi_{M} = \frac{\mu_{0}}{4\pi}\int d\mathbf r'\;\mathbf M(\mathbf r')\cdot\left(\vec\nabla'\times\oint\frac{d\mathbf l}{|\mathbf r - \mathbf r'|}\right) \]</div><div class="n">(60)</div></div>
+    <p class="note">Integrating by parts moves the curl <b>off M and onto a purely geometric quantity</b> that depends only on the coil's shape.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 61-62 -->
+<section class="slide">
+  <div class="kicker">Signal detection</div>
+  <h2>The coil's "receive field"</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ \mathbf A(\mathbf r') = \frac{\mu_{0}}{4\pi}\oint\frac{I\,d\mathbf l}{|\mathbf r - \mathbf r'|} \]</div><div class="n">(61)</div></div>
+    <p class="note">The bracket in Eq. 60 has the same form as the vector potential of a current-carrying circuit.</p>
+    <div class="eq"><div class="m">\[ \mathbf B^{r}(\mathbf r') = \frac{\mathbf B(\mathbf r')}{I} = \vec\nabla'\times\frac{\mu_{0}}{4\pi}\oint\frac{d\mathbf l}{|\mathbf r - \mathbf r'|} \]</div><div class="n">(62)</div></div>
+    <p class="note">This is the <b>principle of reciprocity</b>. A coil's sensitivity to magnetization at r′ equals the field it would create there per unit current. A coil that transmits strongly to a region also receives strongly from it.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Eq 63-64 -->
+<section class="slide">
+  <div class="kicker">Signal detection</div>
+  <h2>The MRI signal equation</h2>
+  <div class="content">
+    <div class="eq"><div class="m">\[ \Phi_{M} = \int_{\text{sample}}\mathbf B^{r}(\mathbf r')\cdot\mathbf M(\mathbf r',t)\,d\mathbf r' \]</div><div class="n">(63)</div></div>
+    <div class="eq"><div class="m">\[ \text{emf} = -\frac{d}{dt}\int_{\text{sample}}\mathbf B^{r}(\mathbf r')\cdot\mathbf M(\mathbf r',t)\,d\mathbf r' \]</div><div class="n">(64)</div></div>
+    <p class="note">The measured voltage is the time derivative of the magnetization, weighted by the coil sensitivity and summed over the sample. Voxels in different fields precess at different frequencies, so <b>Fourier analysis</b> separates them. The signal encodes proton density D and the tissue parameters T<sub>1</sub>, T<sub>2</sub>, and T<sub>2</sub>*.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- SPIN: From the FID to a spectrum -->
+<section class="slide spin-eq">
+  <div class="kicker">Signal detection</div>
+  <h2>From the FID to a spectrum</h2>
+  <div class="content">
+    <div class="eq"><div class="m" data-eq="emf"></div><div class="n">(Eq. 64)</div></div>
+    <div class="eq"><div class="m" data-eq="spectrum"></div><div class="n">(linewidth)</div></div>
+    <p class="note">The Fourier transform of the FID is a Lorentzian. Its power |S|² has full width at half maximum 1/(πT<sub>2</sub>*): the faster the decay, the broader the line. Its position gives the frequency offset.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- LIVE: signal 0-3 -->
+<section class="slide live" data-scene="signal" data-beats="0-3">
+  <div class="live-card"><div class="kicker">Live simulation</div><h2>The coil voltage and its spectrum</h2>
+  <p class="note">A turning magnetization induces the FID in the receive coil (Eq. 64). The live FFT shows the line, with its measured width against 1/(πT<sub>2</sub>*).</p>
+  <p class="note hint">Arrow keys step through the simulation, then on to the next slide. Every control stays live.</p></div>
+</section>
+
+
+
+<!-- Relaxation summary -->
+<section class="slide">
+  <div class="kicker">Nuclear relaxation</div>
+  <h2>T₁, T₂ and T₂*: where image contrast comes from</h2>
+  <div class="content">
+    <table class="t">
+      <tr><th></th><th>T₁: spin–lattice</th><th>T₂: spin–spin</th><th>T₂*</th></tr>
+      <tr><td><b>Tracks</b></td><td>Recovery of M<sub>z</sub> to M₀</td><td>Decay of M<sub>xy</sub></td><td>Observed decay of M<sub>xy</sub></td></tr>
+      <tr><td><b>Mechanism</b></td><td>Nuclei hand energy to the surroundings</td><td>Spins exchange energy and dephase</td><td>T₂ effects plus static field inhomogeneities</td></tr>
+      <tr><td><b>Definition</b></td><td>M<sub>z</sub> regains 63% of M₀</td><td>M<sub>xy</sub> loses 63% of its value</td><td>Faster than T₂ (T₂* ≤ T₂)</td></tr>
+      <tr><td><b>Note</b></td><td>Increases with B₀</td><td>Much shorter than T₁</td><td>Hardware- and tissue-dependent</td></tr>
+    </table>
+    <p class="note">Phase coherence is lost in two ways: energy exchange between spins driven by local field fluctuations, and time-independent inhomogeneities of the external field. Different tissues relax differently, and that difference is what makes them distinguishable in an image.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- SECTION 5 -->
+<section class="slide section">
+  <div class="big">5</div>
+  <h2>From Signal to Image</h2>
+  <p>Beyond the paper: magnetic field gradients turn frequency into position, and a Fourier transform turns the signal into a picture.</p>
+</section>
+
+<!-- SPIN: A gradient makes frequency a position -->
+<section class="slide spin-eq">
+  <div class="kicker">Imaging</div>
+  <h2>A gradient makes frequency a position</h2>
+  <div class="content">
+    <div class="eq"><div class="m" data-eq="gradient"></div><div class="n">(gradient)</div></div>
+    <p class="note">A gradient G adds a field that grows linearly across the body, so by Eq. 41 each position precesses at its own frequency.</p>
+    <div class="eq"><div class="m">\[ \Delta z = \frac{\Delta f}{\bar\gamma\, G_z},\qquad \bar\gamma = \frac{\gamma}{2\pi} \]</div><div class="n">(slice)</div></div>
+    <p class="note">During the RF pulse a gradient G<sub>z</sub> selects a slice: only spins whose frequency falls in the pulse bandwidth Δf are tipped.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- SPIN: k-space: the signal is the Fourier transform of the image -->
+<section class="slide spin-eq">
+  <div class="kicker">Imaging</div>
+  <h2>k-space: the signal is the Fourier transform of the image</h2>
+  <div class="content">
+    <div class="eq"><div class="m" data-eq="kspace"></div><div class="n">(k-space)</div></div>
+    <p class="note">Inside the slice, the gradient area so far sets a spatial frequency k. The coil sums every voxel with a phase e<sup>−i2πk·r</sup>, so each sample is one Fourier coefficient of the spin density ρ.</p>
+    <p class="note">A phase-encoding step picks the line k<sub>y</sub>; the readout gradient sweeps k<sub>x</sub> along it. Repeating once per TR fills k-space line by line.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- SPIN: Back to the image -->
+<section class="slide spin-eq">
+  <div class="kicker">Imaging</div>
+  <h2>Back to the image</h2>
+  <div class="content">
+    <div class="eq"><div class="m" data-eq="ifft"></div><div class="n">(reconstruction)</div></div>
+    <p class="note">Once k-space is full, a 2D inverse Fourier transform returns ρ(r). The centre of k-space carries contrast and the edges carry fine detail.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- LIVE: imaging 0-3 -->
+<section class="slide live" data-scene="imaging" data-beats="0-3">
+  <div class="live-card"><div class="kicker">Live simulation</div><h2>Building an image line by line</h2>
+  <p class="note">A brain-like phantom with grey matter, white matter, CSF and fat. Watch k-space fill and the image sharpen as the edges arrive.</p>
+  <p class="note hint">Arrow keys step through the simulation, then on to the next slide. Every control stays live.</p></div>
+</section>
+
+<!-- SPIN: TR, TE and flip angle choose the contrast -->
+<section class="slide spin-eq">
+  <div class="kicker">Imaging</div>
+  <h2>TR, TE and flip angle choose the contrast</h2>
+  <div class="content">
+    <div class="eq"><div class="m" data-eq="gre"></div><div class="n">(gradient echo)</div></div>
+    <p class="note">In a spoiled gradient echo, a short TR weights the image by T<sub>1</sub>, a long TE by T<sub>2</sub>*, and a long TR with a short TE and small flip by proton density. A gradient echo gives T<sub>2</sub>* rather than T<sub>2</sub> weighting, because no 180° pulse refocuses static dephasing.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- LIVE: imaging 4-5 -->
+<section class="slide live" data-scene="imaging" data-beats="4-5">
+  <div class="live-card"><div class="kicker">Live simulation</div><h2>Choosing the contrast</h2>
+  <p class="note">Drag TR, TE and the flip angle. The label is computed from the tissue order, and says "mixed" when no single weighting dominates.</p>
+  <p class="note hint">Arrow keys step through the simulation, then on to the next slide. Every control stays live.</p></div>
+</section>
+
+
+<!-- Conclusions -->
+<section class="slide">
+  <div class="kicker">Conclusions</div>
+  <h2>Quantum mechanics meets electrodynamics</h2>
+  <div class="content">
+    <ul class="pts">
+      <li><b>Quantum side:</b> spin-½ protons split in energy (Zeeman), giving a resonance at the Larmor frequency \(\omega_0=\gamma B_0\).</li>
+      <li><b>Statistical side:</b> a tiny Boltzmann excess produces a net voxel magnetization \(M\propto B_0/T\).</li>
+      <li><b>Classical side:</b> the Bloch equations describe precession and relaxation, and Faraday's law turns them into a measurable voltage.</li>
+      <li><b>Imaging side:</b> gradients encode position in frequency and phase, so the signal is the Fourier transform of the image.</li>
+      <li><b>Open research directions</b> named by the authors: image processing, MR spectroscopy, RF coil design, and pulse-sequence design.</li>
+    </ul>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+
+<!-- Notes / credits -->
+<section class="slide">
+  <div class="kicker">Notes on the equations</div>
+  <h2>Where the printed paper differs (marked ✎)</h2>
+  <div class="content" style="gap:10px">
+    <table class="t" style="font-size:17px">
+      <tr><th>Eq.</th><th>As printed</th><th>Shown here</th></tr>
+      <tr><td>13</td><td>\(\frac{1}{\Phi}\frac{d^2\Phi}{d\phi^2}=-m\)</td><td>\(-m^2\), consistent with Eq. 15</td></tr>
+      <tr><td>17</td><td>second term printed as \(-2x\,\frac{dx}{dy}\)</td><td>\(-2x\,\frac{dy}{dx}\)</td></tr>
+      <tr><td>20</td><td>\(N=\sqrt{\frac{(2l+1)!(l-1)!}{4\pi(l+1)!}}\)</td><td>standard \(\sqrt{\frac{2l+1}{4\pi}\frac{(l-m)!}{(l+m)!}}\)</td></tr>
+      <tr><td>23</td><td>\(a_0=\hbar/me^2\)</td><td>\(a_0=\hbar^2/me^2\) (Gaussian units)</td></tr>
+      <tr><td>35</td><td>"combining Eqs. (6), (7)"</td><td>combines Eqs. 33 and 34</td></tr>
+      <tr><td>51</td><td>left side printed as \(\partial M_y/\partial t\)</td><td>\(\partial M_z/\partial t\)</td></tr>
+    </table>
+    <p class="note" style="font-size:15px;padding-left:4px">Source: J.A. Soto, T. Córdova, M. Sosa, S. Jerez, "Quantum-mechanical aspects of magnetic resonance imaging," <i>Rev. Mex. Fís. E</i> 63 (2017) 48–55. Open access under CC BY-NC 4.0. "sen" (Spanish for sine) is written as sin throughout. Live slides and unnumbered equations come from the SPIN simulation; their parenthesised labels are names, not paper equation numbers.</p>
+  </div>
+  <div class="footer"><span>Quantum aspects of MRI</span><span class="pg"></span></div>
+</section>
+</div></div>
+<iframe id="sim" title="SPIN live simulation" tabindex="-1"></iframe>
+<div id="nav"><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button></div>
+<script type="module" src="/src/lecture.ts"></script>
+</body>
+</html>

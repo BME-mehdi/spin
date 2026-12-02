@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#081226" />
+    <meta name="description" content="A real-time 3D simulation of MRI, from one proton to a reconstructed image." />
+    <link rel="icon" href="data:," />
+    <title>SPIN: how MRI works</title>
+  </head>
+  <body>
+    <h1 class="sr-only">SPIN: how MRI works</h1>
+    <main id="main">
+      <canvas id="stage" role="img" aria-label="MRI simulation"></canvas>
+      <div id="ui">
+        <h2 id="scene-heading" class="sr-only"></h2>
+        <div id="badges"></div>
+        <div id="left">
+          <div id="caption-wrap">
+            <p id="motion-note" class="hint" hidden>Motion is paused because your system asks for less motion. Choose Resume to play it, or Step to move on a little.</p>
+            <p id="caption"></p>
+          </div>
+          <nav id="rail" aria-label="Story steps">
+            <ol id="steps"></ol>
+            <div id="actions">
+              <button type="button" class="btn" id="btn-prev">Previous</button>
+              <button type="button" class="btn primary" id="btn-next">Next</button>
+              <button type="button" class="btn" id="btn-reset">Reset beat</button>
+              <button type="button" class="btn" id="btn-motion">Pause</button>
+              <button type="button" class="btn" id="btn-step" hidden>Step</button>
+              <button type="button" class="btn" id="btn-present" aria-pressed="false">Present</button>
+              <details id="keys">
+                <summary class="btn">Keys</summary>
+                <div id="keys-panel">
+                  <p>Left and right: beats. 1 to 7: scenes. Space: pause or resume. P: presentation. H: hide the interface.</p>
+                  <label class="toggle"><input type="checkbox" id="keys-on" checked /><span>Single-key shortcuts</span></label>
+                </div>
+              </details>
+            </div>
+          </nav>
+        </div>
+        <div id="right">
+          <div id="equations"></div>
+          <div id="plots"></div>
+          <dl id="readouts"></dl>
+          <section id="controls" aria-label="Scene controls">
+            <p class="hint" id="free-play">Free play: change anything at any time. Reset beat restores the story.</p>
+            <div id="scene-controls"></div>
+          </section>
+          <p id="credit" class="hint">Equation numbers follow Soto, Córdova, Sosa &amp; Jerez, Rev. Mex. Fís. E 63 (2017) 48–55.</p>
+        </div>
+      </div>
+    </main>
+    <p id="error" role="alert" hidden></p>
+    <p id="fatal" role="alert" hidden></p>
+    <div id="caption-live" class="sr-only" aria-live="polite"></div>
+    <div id="announcer" class="sr-only" aria-live="polite"></div>
+    <noscript><p id="noscript">SPIN runs in your browser with JavaScript and WebGL 2. Turn on JavaScript, then reload this page.</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
